@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pradata — Challenge de la Data 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F6F5;--text:#0A0A0A;--muted:rgba(10,10,10,.46);--dim:rgba(10,10,10,.26);
+  --f1:#29779E;--f2:#7CCA81;--f3:#EDF249;
+  --shadow:0 4px 24px rgba(0,0,0,.08);--shadow-h:0 16px 48px rgba(0,0,0,.14);
+  --f:'Poppins',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--f);overflow-x:hidden;line-height:1.65}
+
+/* cursor */
+#cur{position:fixed;pointer-events:none;z-index:9999;width:20px;height:20px;left:0;top:0}
+#cur-tri{transition:fill .13s}
+#scrollLine{position:fixed;top:0;left:0;height:3px;background:var(--f3);z-index:600;width:0;transition:width .08s linear}
+
+/* blob */
+.blob{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;
+  background:radial-gradient(circle,var(--f3) 0%,var(--f2) 40%,var(--f1) 100%);opacity:.38}
+
+/* ── Nav ── */
+nav{position:sticky;top:0;z-index:500;padding:0 64px;height:54px;display:flex;align-items:center;
+  justify-content:space-between;background:rgba(246,246,245,.72);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.nav-logo{font-size:14px;font-weight:800;letter-spacing:.02em;color:var(--text);text-decoration:none;text-transform:uppercase}
+.nav-logo span{font-weight:300;opacity:.45}
+.nav-links{display:flex;gap:2px;list-style:none}
+.nav-links a{font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;padding:5px 11px;border-radius:4px;transition:all .15s}
+.nav-links a:hover{color:var(--text);background:rgba(0,0,0,.06)}
+.nav-links a.active{color:#fff;background:var(--text)}
+.nav-burger{display:none;flex-direction:column;gap:5px;background:none;border:none;padding:6px}
+.nav-burger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px}
+.nav-mobile{display:none;position:fixed;top:54px;left:0;right:0;
+  background:rgba(246,246,245,.97);backdrop-filter:blur(22px);z-index:499;
+  flex-direction:column;padding:12px 20px 20px;gap:2px;border-bottom:1px solid rgba(0,0,0,.07)}
+.nav-mobile.open{display:flex}
+.nav-mobile a{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);text-decoration:none;padding:10px 14px;border-radius:6px;transition:all .15s}
+.nav-mobile a:hover,.nav-mobile a.active{color:#fff;background:var(--text)}
+
+/* ── Hero ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:0 64px;position:relative}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:320px;
+  background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none;z-index:0}
+.hero .blob-1{width:1100px;height:1100px;top:-350px;right:-350px}
+.hero .blob-2{width:600px;height:600px;bottom:-200px;left:-200px;opacity:.18}
+.hero-inner{position:relative;z-index:1;max-width:900px}
+.hero-kicker{font-size:9px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:28px;animation:fadeIn .5s ease both}
+.hero h1{font-size:clamp(48px,8vw,120px);font-weight:900;line-height:1;letter-spacing:-.02em;
+  text-transform:uppercase;margin-bottom:28px;animation:fadeUp .6s ease .1s both}
+.hero h1 em{font-style:normal;color:var(--f1)}
+.hero-desc{font-size:15px;color:var(--muted);line-height:1.8;max-width:540px;
+  animation:fadeUp .6s ease .2s both;margin-bottom:48px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp .6s ease .3s both}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;
+  background:var(--text);color:#fff;border-radius:6px;font-size:10px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;text-decoration:none;transition:all .18s}
+.btn-primary:hover{background:#222;transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.btn-secondary{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;
+  background:transparent;color:var(--text);border-radius:6px;font-size:10px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+  border:1.5px solid rgba(0,0,0,.18);transition:all .18s}
+.btn-secondary:hover{border-color:var(--text);background:rgba(0,0,0,.04);transform:translateY(-2px)}
+.btn-soon{opacity:.42;pointer-events:none}
+.btn-badge{font-size:6.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;background:var(--f3);color:var(--text);margin-left:4px}
+
+/* scroll indicator */
+.scroll-hint{position:absolute;bottom:36px;left:64px;display:flex;align-items:center;gap:10px;
+  font-size:8px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  animation:fadeIn 1s ease .8s both;z-index:1}
+.scroll-line{width:40px;height:1px;background:var(--muted)}
+
+/* ── Livrables section ── */
+.section{padding:100px 64px}
+.section-kicker{font-size:8.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:16px}
+.section-title{font-size:clamp(26px,3.5vw,48px);font-weight:900;letter-spacing:-.01em;
+  text-transform:uppercase;margin-bottom:48px;line-height:1.05}
+.livrables{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.livrable-card{background:#fff;border-radius:12px;padding:36px 32px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;text-decoration:none;color:var(--text);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;display:block}
+.livrable-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-h)}
+.livrable-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.livrable-card:nth-child(1)::before{background:linear-gradient(90deg,var(--f1),var(--f2))}
+.livrable-card:nth-child(2)::before{background:linear-gradient(90deg,var(--f2),var(--f3))}
+.livrable-card.coming::before{background:rgba(0,0,0,.1)}
+.livrable-num{font-size:64px;font-weight:900;line-height:1;
+  color:var(--bg);-webkit-text-stroke:1.6px rgba(0,0,0,.15);paint-order:stroke fill;margin-bottom:12px}
+.livrable-tag{display:inline-block;font-size:7px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;padding:3px 10px;border-radius:3px;background:rgba(0,0,0,.06);
+  color:var(--muted);margin-bottom:14px}
+.livrable-title{font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:.01em;
+  margin-bottom:10px;line-height:1.15}
+.livrable-desc{font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:22px}
+.livrable-arrow{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--f1);display:flex;align-items:center;gap:6px}
+.livrable-card.coming .livrable-arrow{color:var(--dim)}
+.coming-badge{display:inline-flex;align-items:center;gap:5px;font-size:7.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:4px;
+  background:rgba(0,0,0,.06);color:var(--muted);margin-bottom:18px}
+
+/* ── Contexte ── */
+.contexte{padding:0 64px 100px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.contexte-text h2{font-size:clamp(22px,2.8vw,38px);font-weight:900;text-transform:uppercase;
+  letter-spacing:-.01em;margin-bottom:18px;line-height:1.1}
+.contexte-text p{font-size:13px;color:var(--muted);line-height:1.9;margin-bottom:14px}
+.contexte-text p strong{color:var(--text);font-weight:700}
+.contexte-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat-card{background:#fff;border-radius:10px;padding:22px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:0}
+.stat-card:nth-child(1)::before{background:var(--f1)}
+.stat-card:nth-child(2)::before{background:var(--f2)}
+.stat-card:nth-child(3)::before{background:var(--f3)}
+.stat-card:nth-child(4)::before{background:#D0D540}
+.stat-num{font-size:38px;font-weight:900;line-height:1;margin-bottom:4px;letter-spacing:-.02em}
+.stat-label{font-size:9.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+
+/* ── Footer ── */
+footer{border-top:1px solid rgba(0,0,0,.07);padding:22px 64px;display:flex;align-items:center;justify-content:space-between}
+.f-logo{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.06em;text-decoration:none;transition:color .14s}
+.f-logo:hover{color:var(--text)}
+.f-meta{font-size:7.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:center}
+.f-links{display:flex;gap:12px;list-style:none}
+.f-links a{font-size:7.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-decoration:none;transition:color .14s}
+.f-links a:hover{color:var(--text)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  nav{padding:0 16px}
+  .nav-links{display:none}
+  .nav-burger{display:flex}
+  .hero,.section{padding:0 16px}
+  .jeu-grid{grid-template-columns:1fr!important}
+  .jeu-preview{display:none}
+  .hero{min-height:95vh;padding-top:60px;padding-bottom:60px;justify-content:flex-start;padding-top:80px}
+  .hero .blob-1{width:400px;height:400px;top:-100px;right:-150px}
+  .livrables{grid-template-columns:1fr}
+  .contexte{grid-template-columns:1fr;padding:0 16px 60px;gap:32px}
+  .section{padding:60px 16px}
+  footer{flex-direction:column;gap:9px;text-align:center;padding:18px 16px}
+  .scroll-hint{left:16px;bottom:20px}
+  #cur{display:none}
+}
+@media(min-width:769px) and (max-width:1024px){
+  nav,.hero,.section,.contexte{padding-left:32px;padding-right:32px}
+  .contexte{padding-bottom:60px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"><svg viewBox="0 0 20 20" fill="none"><path id="cur-tri" d="M3 2 L3 14 L7 10.5 L9.5 16 L11 15.3 L8.5 9.8 L13 9.8 Z" fill="#0A0A0A" stroke="#0A0A0A" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+<div id="scrollLine"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">pra<span>data</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Accueil</a></li>
+    <li><a href="JeuClimatVérité.html">Le quiz</a></li>
+    <li><a href="dataviz-medias.html">Nos visualisations</a></li>
+    <li><a href="#apropos">À propos</a></li>
+  </ul>
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile" id="nav-mobile">
+  <a href="index.html" class="active">Accueil</a>
+  <a href="JeuClimatVérité.html">Le quiz</a>
+  <a href="dataviz-medias.html">Nos visualisations</a>
+  <a href="#apropos">À propos de nous</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="hero-inner">
+    <p class="hero-kicker">IUT Bordeaux Montaigne · BUT Infonum · Challenge de la Data 2026</p>
+    <h1>Fais gaffe<br><em>aux intox</em></h1>
+    <p class="hero-desc">Nous c'est Pradata, l'équipe gucci qui t'aide à analyser et comprendre le thème de la mésinformation climatique dans les médias français. Tu peux commencer par faire le test pour voir ton niveau, et ensuite regarder nos super visualisations pour en apprendre plus.</p>
+    <div class="hero-ctas">
+      <a href="dataviz-medias.html" class="btn-primary">
+        Nos visualisations <span>→</span>
+      </a>
+      <a href="#apropos" class="btn-secondary">
+        À propos de nous <span>→</span>
+      </a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span class="scroll-line"></span>
+    <span>Découvrir</span>
+  </div>
+</section>
+
+<!-- JEU -->
+<section class="section" id="jeu" style="padding-bottom:0">
+  <p class="section-kicker">Mini-jeu · Sensibilisation</p>
+  <h2 class="section-title">T'es capable de<br><em style="font-style:normal;color:var(--f1)">repérer le faux ?</em></h2>
+
+  <div style="max-width:600px;margin-bottom:100px">
+
+      <p style="font-size:14px;color:var(--muted);line-height:1.85;margin-bottom:18px">
+        On t'a préparé un quiz basé sur de vrais extraits de médias français. Des vraies phrases, des vrais JT, de vraies intox qui ont été diffusées à la télé. À toi de trier le vrai du faux.
+      </p>
+      <p style="font-size:14px;color:var(--muted);line-height:1.85;margin-bottom:32px">
+        Spoiler : c'est plus dur que t'imagines. Et c'est exactement pour ça que c'est important d'en parler.
+      </p>
+      <a href="JeuClimatVérité.html" class="btn-primary" style="font-size:11px;padding:15px 28px">
+        Lancer le quiz →
+      </a>
+
+  </div>
+</section>
+
+<!-- À PROPOS -->
+<section class="section" id="apropos">
+  <p class="section-kicker">Qui sommes-nous ?</p>
+  <h2 class="section-title">On est Pradata,<br><em style="font-style:normal;color:var(--f1)">et on a un truc à dire.</em></h2>
+
+  <div class="contexte-text" style="max-width:640px;margin-bottom:64px">
+      <p>On est un groupe d'étudiants en <strong>BUT Infonum à l'IUT Bordeaux Montaigne</strong>, et on participe au <strong>Challenge de la Data 2026</strong> sur la mésinformation climatique dans les médias français.</p>
+      <p>Ce qui nous a motivés à bosser sur ce sujet ? Les chiffres. Quand on a commencé à fouiller les données, on a vu que la mésinformation climatique, c'est pas juste un truc de vieux sur les chaînes TV — c'est partout, ça se propage vite, et les réseaux sociaux l'amplifient à une vitesse de dingue.</p>
+      <p>Un post climato-sceptique a en moyenne <strong>3× plus de partages</strong> qu'un article scientifique sur les mêmes plateformes. Les algos poussent le sensationnel, le complotisme, le "ça fait peur" — et nous on se retrouve dans une bulle d'infos qui ne correspond pas à la réalité.</p>
+      <p>Alors on a voulu rendre ces données visibles, accessibles, et surtout utiles. Parce que comprendre comment la désinformation fonctionne, c'est déjà le premier pas pour ne plus se faire avoir.</p>
+  </div>
+
+</section>
+
+<footer>
+  <a href="index.html" class="f-logo">pra<span style="font-weight:300;opacity:.45">data</span></a>
+  <p class="f-meta">IUT Bordeaux Montaigne · Challenge de la Data 2026</p>
+  <ul class="f-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="dataviz-medias.html">Visualisations</a></li>
+    <li><a href="#apropos">À propos</a></li>
+  </ul>
+</footer>
+
+<script>
+const cur=document.getElementById('cur');
+const curTri=document.getElementById('cur-tri');
+document.addEventListener('mousemove',e=>{
+  cur.style.transform=`translate(${e.clientX-1}px,${e.clientY-1}px)`;
+});
+function curHover(){curTri.setAttribute('fill','#EDF249');}
+function curNorm(){curTri.setAttribute('fill','#0A0A0A');}
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',curHover);
+  el.addEventListener('mouseleave',curNorm);
+});
+window.addEventListener('scroll',()=>{
+  document.getElementById('scrollLine').style.width=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight)*100)+'%';
+});
+document.getElementById('nav-burger').addEventListener('click',()=>{
+  document.getElementById('nav-mobile').classList.toggle('open');
+});
+document.querySelectorAll('.nav-mobile a').forEach(a=>{
+  a.addEventListener('click',()=>document.getElementById('nav-mobile').classList.remove('open'));
+});
+</script>
+</body>
+</html>
